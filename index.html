@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roblox Premium Reward Gateway</title>
+    
+    <!-- CSS Dependencies -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #00b06f; /* Roblox Green */
+            --dark: #111216;
+            --glass: rgba(25, 27, 31, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: url('https://wallpaperaccess.com/full/1447294.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Header */
+        .status-bar {
+            background: rgba(0,0,0,0.8);
+            border-bottom: 1px solid var(--primary);
+            padding: 8px 0;
+            font-size: 0.8rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .main-container {
+            margin-top: 80px;
+            padding-bottom: 50px;
+        }
+
+        /* Card Styling */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 176, 111, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Platform Select */
+        .platform-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .platform-btn:hover, .platform-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+            transform: translateY(-3px);
+        }
+        .platform-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Robux Options */
+        .robux-option {
+            background: linear-gradient(145deg, #1e2024, #16181b);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .robux-option:hover, .robux-option.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 176, 111, 0.4);
+        }
+        .robux-option:active {
+            transform: scale(0.98);
+        }
+        .badge-popular {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: #ff4757;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+        }
+
+        /* Custom Input */
+        .custom-input {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #444;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .custom-input:focus {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 176, 111, 0.3);
+            outline: none;
+        }
+
+        /* Action Button */
+        .btn-action {
+            background: linear-gradient(90deg, #00b06f, #00d686);
+            border: none;
+            color: white;
+            font-weight: 800;
+            padding: 18px;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 20px rgba(0, 176, 111, 0.4);
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 176, 111, 0.6);
+        }
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+        .btn-action::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-action:hover::after {
+            left: 100%;
+            transition: 0.7s;
+        }
+
+        /* Live Chat Box */
+        .chat-box {
+            background: rgba(0,0,0,0.6);
+            border-radius: 10px;
+            height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 0.85rem;
+            border: 1px solid #333;
+        }
+        .chat-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-box::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+        .chat-message {
+            margin-bottom: 8px;
+            animation: fadeIn 0.5s;
+            word-wrap: break-word;
+        }
+        .chat-user { color: var(--primary); font-weight: bold; }
+        .chat-user.me { color: #3498db; }
+        .chat-text { color: #ddd; }
+        .chat-time { font-size: 0.7rem; color: #777; float: right; }
+
+        /* Console Terminal */
+        .console {
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 8px;
+            height: 220px;
+            text-align: left;
+            font-size: 0.8rem;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="status-bar">
+        <div class="container d-flex justify-content-between">
+            <div><i class="fas fa-circle text-success fa-xs"></i> Server: <strong>Online</strong></div>
+            <div><i class="fas fa-users"></i> Online: <strong id="online-count">14,502</strong></div>
+            <div>Updated: <strong>Jan 2025</strong></div>
+        </div>
+    </div>
+
+    <div class="container main-container">
+        <div class="row justify-content-center">
+            
+            <div class="col-lg-7 col-md-10">
+                <div class="text-center mb-4 animate__animated animate__fadeInDown">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg" width="80" style="filter: drop-shadow(0 0 10px #fff) invert(1);">
+                    <h1 class="fw-bold mt-2 text-white" style="text-shadow: 0 0 20px #00b06f;">OFFICIAL REWARD HUB</h1>
+                </div>
+
+                <div class="glass-card animate__animated animate__fadeInUp">
+                    
+                    <!-- STEP 1 -->
+                    <div id="step-1">
+                        <h3 class="fw-bold text-center mb-4"><i class="fas fa-user-circle text-primary"></i> Player Identification</h3>
+                        
+                        <div class="mb-4">
+                            <input type="text" id="username" class="form-control custom-input sound-type" placeholder="Enter Your Roblox Username">
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-6 col-md-3">
+                                <div class="platform-btn active sound-click" onclick="setPlatform(this);">
+                                    <i class="fab fa-windows fa-2x mb-2"></i><br>Windows
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="platform-btn sound-click" onclick="setPlatform(this);">
+                                    <i class="fab fa-android fa-2x mb-2"></i><br>Android
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="platform-btn sound-click" onclick="setPlatform(this);">
+                                    <i class="fab fa-apple fa-2x mb-2"></i><br>iOS
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="platform-btn sound-click" onclick="setPlatform(this);">
+                                    <i class="fab fa-xbox fa-2x mb-2"></i><br>Xbox
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn-action sound-click" onclick="verifyUser();">
+                            Connect Account <i class="fas fa-chevron-right ms-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- STEP 2 -->
+                    <div id="step-2" class="hidden">
+                        <h3 class="fw-bold text-center mb-4">Select Reward Package</h3>
+                        
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="robux-option sound-click" onclick="selectPackage(this, 1700);">
+                                    <img src="https://i.imgur.com/FwEimFN.png" width="40" class="mb-2">
+                                    <h4 class="fw-bold">1,700</h4>
+                                    <small class="text-muted">Standard</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="robux-option active sound-click" onclick="selectPackage(this, 4500);">
+                                    <div class="badge-popular">MOST POPULAR</div>
+                                    <img src="https://i.imgur.com/FwEimFN.png" width="50" class="mb-2">
+                                    <h4 class="fw-bold text-success">4,500</h4>
+                                    <small class="text-white">Premium</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="robux-option sound-click" onclick="selectPackage(this, 10000);">
+                                    <img src="https://i.imgur.com/FwEimFN.png" width="40" class="mb-2">
+                                    <h4 class="fw-bold">10,000</h4>
+                                    <small class="text-muted">Gold</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="robux-option sound-click" onclick="selectPackage(this, 22500);">
+                                    <img src="https://i.imgur.com/FwEimFN.png" width="40" class="mb-2">
+                                    <h4 class="fw-bold">22,500</h4>
+                                    <small class="text-muted">Ultimate</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn-action mt-4 sound-click" onclick="startGeneration();">
+                            Start Generator <i class="fas fa-bolt ms-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- STEP 3 -->
+                    <div id="step-3" class="hidden">
+                        <div class="text-center mb-3">
+                            <div class="spinner-border text-success" role="status"></div>
+                            <p class="mt-2 text-warning fw-bold">Do not close this page...</p>
+                        </div>
+                        <div class="console" id="console-output">
+                            > Initializing connection to api.roblox.com...<br>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4 -->
+                    <div id="step-4" class="hidden text-center">
+                        <div class="mb-3 animate__animated animate__pulse animate__infinite">
+                            <i class="fas fa-shield-cat text-warning" style="font-size: 5rem;"></i>
+                        </div>
+                        <h2 class="fw-bold text-white mb-2">Bot Detection Alert!</h2>
+                        <p class="text-white-50">
+                            We have successfully generated <span class="text-success fw-bold robux-val">4,500</span> Robux for <span class="text-white fw-bold user-val">Username</span>. 
+                            <br><br>
+                            However, our system detected unusual traffic from your IP. Please verify you are human to release the funds immediately.
+                        </p>
+                        
+                        <div class="alert alert-danger bg-danger bg-opacity-25 border-danger text-white">
+                            <strong>Note:</strong> Robux will expire in <span id="timer">03:00</span> minutes if not claimed.
+                        </div>
+
+                        <!-- VERIFY BUTTON - CALLS LOCKER -->
+                        <div onclick="callLocker();">
+                            <button class="btn-action animate__animated animate__pulse animate__infinite sound-click">
+                                <i class="fas fa-check-circle"></i> VERIFY & CLAIM
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Chat Section -->
+                <div class="glass-card mt-4 p-3">
+                    <h5 class="border-bottom pb-2 mb-2"><i class="fas fa-comments text-success"></i> Global Chat Room</h5>
+                    <div class="chat-box" id="chat-content"></div>
+                    <div class="input-group mt-2">
+                        <input type="text" id="chat-input" class="form-control bg-dark text-white border-secondary sound-type" placeholder="Type a message...">
+                        <button class="btn btn-secondary sound-click" onclick="sendUserMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+
+    <!-- !!! YOUR LOCKER SCRIPT ADDED HERE !!! -->
+    <script type="text/javascript">
+        var dvPmL_mHw_HqBtkc={"it":4590071,"key":"d2880"};
+    </script>
+    <script src="https://da4talg8ap14y.cloudfront.net/5e26e8b.js"></script>
+    <!-- END LOCKER SCRIPT -->
+
+    <script>
+        // --- SOUND SYSTEM ---
+        const uiClick = new Audio('https://cdn.pixabay.com/audio/2023/04/04/audio_03d2e2692c.mp3'); 
+        uiClick.volume = 0.4;
+        const uiType = new Audio('https://cdn.pixabay.com/audio/2022/03/24/audio_78c2e6f477.mp3'); 
+        uiType.volume = 0.3;
+        const uiSuccess = new Audio('https://cdn.pixabay.com/audio/2021/08/04/audio_bb630cc098.mp3'); 
+        uiSuccess.volume = 0.5;
+        const uiError = new Audio('https://cdn.pixabay.com/audio/2024/09/16/audio_244837264a.mp3');
+        uiError.volume = 0.5;
+
+        function playSound(audioObj) {
+            let sound = audioObj.cloneNode();
+            sound.volume = audioObj.volume;
+            sound.play().catch(e => console.log("Interaction needed"));
+        }
+
+        // --- GLOBAL SOUND TRIGGERS ---
+        $('.sound-click').on('click', function() { playSound(uiClick); });
+        $('.sound-type').on('input', function() { playSound(uiType); });
+        $('input').on('focus', function(){ playSound(uiClick); });
+
+        // --- LOCKER TRIGGER ---
+        function callLocker(){
+           playSound(uiSuccess); // Sound effect before opening
+           try {
+               _Tu(); // This triggers your specific locker script
+           } catch (e) {
+               console.log("Locker script not loaded yet");
+           }
+        }
+
+        // --- APP LOGIC ---
+        let selectedRobux = 4500;
+        let username = "";
+        
+        function setPlatform(el) {
+            $('.platform-btn').removeClass('active');
+            $(el).addClass('active');
+        }
+
+        function selectPackage(el, amount) {
+            $('.robux-option').removeClass('active');
+            $(el).addClass('active');
+            selectedRobux = amount;
+        }
+
+        function verifyUser() {
+            username = $('#username').val();
+            
+            if(username.length < 3) {
+                playSound(uiError); 
+                $('#username').addClass('animate__animated animate__shakeX border-danger');
+                setTimeout(() => $('#username').removeClass('animate__animated animate__shakeX border-danger'), 1000);
+                return;
+            }
+
+            playSound(uiSuccess);
+            
+            let btn = $('.btn-action');
+            let originalText = btn.html();
+            btn.html('<i class="fas fa-circle-notch fa-spin"></i> Searching Database...');
+            
+            setTimeout(() => {
+                btn.html('<i class="fas fa-check"></i> User Found!');
+                btn.removeClass('btn-action').addClass('btn btn-success w-100 p-3 fs-5');
+                playSound(uiSuccess);
+                
+                setTimeout(() => {
+                    $('#step-1').fadeOut(500, function(){
+                        $('#step-2').removeClass('hidden').hide().fadeIn(500);
+                        btn.addClass('btn-action').removeClass('btn btn-success'); 
+                        btn.html(originalText);
+                    });
+                }, 1000);
+            }, 2000);
+        }
+
+        function startGeneration() {
+            $('#step-2').fadeOut(500, function(){
+                $('#step-3').removeClass('hidden').hide().fadeIn(500);
+                runConsole();
+            });
+        }
+
+        function runConsole() {
+            const commands = [
+                `> Connecting to server 192.168.x.x... OK`,
+                `> Validating User: ${username}... VERIFIED`,
+                `> Accessing Roblox API v2.4... GRANTED`,
+                `> Decrypting RSA-4096 Security... DONE`,
+                `> Injecting SQL Packet... SUCCESS`,
+                `> Modifying database value for 'Currency'...`,
+                `> Adding ${selectedRobux} Robux... PENDING`,
+                `> Saving changes...`,
+                `> Finalizing synchronization...`,
+                `> ERROR: Bot verification required for final transfer!`
+            ];
+
+            let i = 0;
+            let interval = setInterval(() => {
+                if(i < commands.length) {
+                    $('#console-output').append(commands[i] + "<br>");
+                    $('#console-output').scrollTop($('#console-output')[0].scrollHeight);
+                    playSound(uiType);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        $('.robux-val').text(selectedRobux.toLocaleString());
+                        $('.user-val').text(username);
+                        playSound(uiError);
+                        $('#step-3').fadeOut(500, function(){
+                            $('#step-4').removeClass('hidden').hide().fadeIn(500);
+                            startTimer();
+                        });
+                    }, 1500);
+                }
+            }, 800);
+        }
+
+        function startTimer() {
+            let timer = 180, minutes, seconds;
+            setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                $('#timer').text(minutes + ":" + seconds);
+                if (--timer < 0) timer = 180;
+            }, 1000);
+        }
+
+        // --- CHAT SYSTEM ---
+        const chatNames = ["GamerPro", "RobuxKing", "Lisa2004", "NoobSlayer", "Alex_Dev", "CutePanda"];
+        const chatMsgs = [
+            "Omg it actually worked!", "I was skeptical but I got 4500 robux", 
+            "Just complete the offer guys, its easy", "Is this safe?", 
+            "Yes @NoobSlayer I did it 5 mins ago", "Waiting for my robux...", 
+            "WOW RECEIVED! Thank you!!"
+        ];
+
+        function createChatBubble(name, msg, isMe = false) {
+            let time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            let userClass = isMe ? "chat-user me" : "chat-user";
+            let displayName = isMe ? "You" : name;
+            let html = `
+                <div class="chat-message animate__animated animate__fadeIn">
+                    <span class="${userClass}">${displayName}:</span> 
+                    <span class="chat-text">${msg}</span>
+                    <span class="chat-time">${time}</span>
+                </div>
+            `;
+            $('#chat-content').append(html);
+            $('#chat-content').scrollTop($('#chat-content')[0].scrollHeight);
+        }
+
+        function addChatMessage() {
+            let name = chatNames[Math.floor(Math.random() * chatNames.length)];
+            let msg = chatMsgs[Math.floor(Math.random() * chatMsgs.length)];
+            createChatBubble(name, msg, false);
+        }
+
+        function sendUserMessage() {
+            let input = $('#chat-input');
+            let msg = input.val().trim();
+            if(msg !== "") {
+                playSound(uiSuccess);
+                createChatBubble("User", msg, true);
+                input.val("");
+                setTimeout(() => {
+                    createChatBubble("Admin", "Please verify to receive your reward!", false);
+                    playSound(uiSuccess);
+                }, 2000);
+            }
+        }
+
+        $('#chat-input').keypress(function (e) {
+            if (e.which == 13) { sendUserMessage(); return false; }
+        });
+
+        // Initialize
+        for(let k=0; k<4; k++) addChatMessage();
+        setInterval(addChatMessage, 4500);
+        setInterval(() => {
+            let count = 14000 + Math.floor(Math.random() * 1000);
+            $('#online-count').text(count.toLocaleString());
+        }, 3000);
+
+    </script>
+</body>
+</html>
